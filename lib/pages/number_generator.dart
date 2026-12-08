@@ -1,4 +1,3 @@
-
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -12,7 +11,7 @@ class NumberGame extends StatefulWidget {
 class _NumberGameState extends State<NumberGame> {
   final Random random = Random();
 
-  int number1 = 0;git brancg
+  int number1 = 0;
   int number2 = 0;
 
   int correct = 0;
@@ -20,6 +19,11 @@ class _NumberGameState extends State<NumberGame> {
   int round = 1;
 
   bool gameOver = false;
+
+  static const Color ink = Color(0xFF111111);
+  static const Color softGrey = Color(0xFF8A8A8A);
+  static const Color line = Color(0xFFE5E5E5);
+  static const Color electricBlue = Color(0xFF0A4DFF);
 
   @override
   void initState() {
@@ -83,172 +87,178 @@ class _NumberGameState extends State<NumberGame> {
 
   Color getResultColor() {
     if (correct > incorrect) {
-      return Colors.green;
+      return const Color(0xFF2E7D32);
     } else if (correct < incorrect) {
-      return Colors.red;
+      return const Color(0xFFC62828);
     } else {
-      return Colors.orange;
+      return softGrey;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: const Color(0xFFFAFAFA),
 
       appBar: AppBar(
         title: const Text(
           "Number Generator",
           style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+            color: ink,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: line),
+        ),
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-
-            // Round information
-            Text(
-              gameOver ? "Game Completed" : "Round $round / 10",
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // Score section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Column(
-                  children: [
-                    const Text(
-                      "Correct",
-                      style: TextStyle(fontSize: 18),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Round label
+                  Text(
+                    gameOver ? "FINISHED" : "ROUND $round / 10",
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      letterSpacing: 2,
+                      color: softGrey,
                     ),
-                    Text(
-                      "$correct",
-                      style: const TextStyle(
-                        fontSize: 28,
-                        color: Colors.green,
-                        fontWeight: FontWeight.bold,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Thin progress line
+                  LinearProgressIndicator(
+                    value: (gameOver ? 10 : round - 1) / 10,
+                    minHeight: 2,
+                    backgroundColor: line,
+                    valueColor: const AlwaysStoppedAnimation<Color>(ink),
+                  ),
+
+                  const SizedBox(height: 56),
+
+                  // Instruction or final result
+                  Text(
+                    gameOver ? getResult() : "Which is larger?",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: gameOver ? FontWeight.w600 : FontWeight.w300,
+                      color: gameOver ? getResultColor() : ink,
+                    ),
+                  ),
+
+                  const SizedBox(height: 40),
+
+                  // Number boxes
+                  Row(
+                    children: [
+                      Expanded(child: numberBox(number1)),
+                      const SizedBox(width: 16),
+                      Expanded(child: numberBox(number2)),
+                    ],
+                  ),
+
+                  const SizedBox(height: 40),
+
+                  // Score
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      scoreText("Correct", correct),
+                      const SizedBox(width: 36),
+                      scoreText("Incorrect", incorrect),
+                    ],
+                  ),
+
+                  const SizedBox(height: 36),
+
+                  // Restart button
+                  Center(
+                    child: OutlinedButton(
+                      onPressed: resetGame,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ink,
+                        side: const BorderSide(color: ink, width: 1),
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 36,
+                          vertical: 14,
+                        ),
+                      ),
+                      child: Text(
+                        gameOver ? "Play again" : "Restart",
+                        style: const TextStyle(fontSize: 15),
                       ),
                     ),
-                  ],
-                ),
-
-                Column(
-                  children: [
-                    const Text(
-                      "Incorrect",
-                      style: TextStyle(fontSize: 18),
-                    ),
-                    Text(
-                      "$incorrect",
-                      style: const TextStyle(
-                        fontSize: 28,
-                        color: Colors.red,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 40),
-
-            // Instruction
-            Text(
-              gameOver
-                  ? "Here is your final result"
-                  : "Select the larger number",
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
+                  ),
+                ],
               ),
             ),
-
-            const SizedBox(height: 25),
-
-            // Number boxes
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                numberBox(number1),
-                numberBox(number2),
-              ],
-            ),
-
-            const SizedBox(height: 35),
-
-            // Final result
-            if (gameOver) ...[
-              Text(
-                getResult(),
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: getResultColor(),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-            ],
-
-            // Restart button
-            ElevatedButton(
-              onPressed: resetGame,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 40,
-                  vertical: 15,
-                ),
-              ),
-              child: Text(
-                gameOver ? "Play Again" : "Restart",
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
+  Widget scoreText(String label, int value) {
+    return Column(
+      children: [
+        Text(
+          "$value",
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w300,
+            color: ink,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: softGrey),
+        ),
+      ],
+    );
+  }
+
   // Number box widget
   Widget numberBox(int number) {
-    return GestureDetector(
-      onTap: () => checkAnswer(number),
-
-      child: Container(
-        height: 130,
-        width: 130,
-        alignment: Alignment.center,
-
-        decoration: BoxDecoration(
-          color: gameOver ? Colors.grey : Colors.deepPurple,
-          borderRadius: BorderRadius.circular(20),
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Material(
+        color: gameOver ? const Color(0xFFD9D9D9) : electricBlue,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
-
-        child: Text(
-          "$number",
-          style: const TextStyle(
-            fontSize: 40,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => checkAnswer(number),
+          child: Center(
+            child: Text(
+              "$number",
+              style: const TextStyle(
+                fontSize: 46,
+                fontWeight: FontWeight.w400,
+                color: Colors.white,
+              ),
+            ),
           ),
         ),
       ),
